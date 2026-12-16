@@ -2,15 +2,27 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Espresso Log – Dial-In Tracker</title>
+
+    <!-- Apple PWA / iPhone Home-Screen Meta-Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Espresso Log">
+    <meta name="theme-color" content="#261712">
+
+    <!-- Inline SVG Favicon & Apple Touch Icon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23261712'/%3E%3Cpath d='M25 38h38v26a16 16 0 0 1-16 16h-6a16 16 0 0 1-16-16V38z' fill='%23C67D3B'/%3E%3Cpath d='M63 44h6a9 9 0 0 1 0 18h-6' fill='none' stroke='%23FDFBF7' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M36 22v8M45 18v12M54 22v8' stroke='%23EDE0CC' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23261712'/%3E%3Cpath d='M25 38h38v26a16 16 0 0 1-16 16h-6a16 16 0 0 1-16-16V38z' fill='%23C67D3B'/%3E%3Cpath d='M63 44h6a9 9 0 0 1 0 18h-6' fill='none' stroke='%23FDFBF7' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M36 22v8M45 18v12M54 22v8' stroke='%23EDE0CC' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -42,40 +54,42 @@
         }
     </script>
     <style>
-        /* Sanfte Scrollbar & Übergänge */
         body {
             background-color: #FDFBF7;
             color: #261712;
             -webkit-tap-highlight-color: transparent;
+            padding-bottom: env(safe-area-inset-bottom);
         }
         .fade-in {
-            animation: fadeIn 0.25s ease-out;
+            animation: fadeIn 0.22s ease-out;
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Verstecke Standard-Spinner bei Number-Inputs für saubereres Design */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
+        /* Verstecke Standard-Spinner bei Number-Inputs */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
         input[type=number] {
             -moz-appearance: textfield;
+        }
+        .pb-safe {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans selection:bg-caramel-500 selection:text-white">
 
-    <!-- ================= HEADER & NAVIGATION ================= -->
+    <!-- ================= HEADER & DESKTOP NAVIGATION ================= -->
     <header class="bg-espresso-900 text-crema-50 sticky top-0 z-30 shadow-md">
         <div class="max-w-5xl mx-auto px-4 sm:px-6">
             <div class="flex items-center justify-between h-16">
                 <!-- Logo / Titel -->
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-caramel-500/20 border border-caramel-500/40 flex items-center justify-center text-caramel-500">
-                        <!-- Kaffee-Icon -->
+                    <div class="w-9 h-9 rounded-xl bg-caramel-500/20 border border-caramel-500/40 flex items-center justify-center text-caramel-500 shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/>
                         </svg>
@@ -86,44 +100,33 @@
                     </div>
                 </div>
 
-                <!-- Daten Export / Import Buttons -->
-                <div class="flex items-center gap-2">
-                    <button onclick="exportData()" title="Daten als JSON sichern" class="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-espresso-800 hover:bg-espresso-700 text-crema-200 text-xs font-medium flex items-center gap-1.5 transition border border-crema-300/10">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                        <span class="hidden sm:inline">Export</span>
+                <!-- Desktop Tab-Navigation (versteckt auf Mobile) -->
+                <nav class="hidden md:flex items-center gap-1 h-full" aria-label="Desktop Navigation">
+                    <button onclick="switchTab('new-shot')" id="tab-desktop-new-shot" class="desktop-tab-btn h-full px-4 text-sm font-medium border-b-2 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span>Neuer Bezug</span>
                     </button>
-                    <label title="JSON-Backup importieren" class="cursor-pointer p-2 sm:px-3 sm:py-1.5 rounded-lg bg-espresso-800 hover:bg-espresso-700 text-crema-200 text-xs font-medium flex items-center gap-1.5 transition border border-crema-300/10">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                        </svg>
-                        <span class="hidden sm:inline">Import</span>
-                        <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)">
-                    </label>
-                </div>
-            </div>
+                    <button onclick="switchTab('history')" id="tab-desktop-history" class="desktop-tab-btn h-full px-4 text-sm font-medium border-b-2 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span>Verlauf</span>
+                    </button>
+                    <button onclick="switchTab('beans')" id="tab-desktop-beans" class="desktop-tab-btn h-full px-4 text-sm font-medium border-b-2 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                        <span>Meine Bohnen</span>
+                    </button>
+                </nav>
 
-            <!-- Tab-Navigation -->
-            <nav class="flex gap-1 -mb-px overflow-x-auto no-scrollbar" aria-label="Hauptnavigation">
-                <button onclick="switchTab('new-shot')" id="tab-new-shot" class="tab-btn flex-1 sm:flex-none px-4 py-3 text-sm font-medium border-b-2 transition flex items-center justify-center gap-2 whitespace-nowrap">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                    <span>Neuer Bezug</span>
+                <!-- Sync-Status-Badge (öffnet Cloud-Sync & Backup Modal) -->
+                <button onclick="openSyncModal()" id="syncStatusBadge" class="px-3 py-1.5 rounded-full bg-espresso-800 hover:bg-espresso-700 border border-crema-300/20 text-xs font-semibold flex items-center gap-2 transition shadow-sm" title="Cloud-Sync & Backup öffnen">
+                    <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-crema-300"></span>
+                    <span id="syncStatusText" class="text-crema-100">Lokal</span>
                 </button>
-                <button onclick="switchTab('history')" id="tab-history" class="tab-btn flex-1 sm:flex-none px-4 py-3 text-sm font-medium border-b-2 transition flex items-center justify-center gap-2 whitespace-nowrap">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span>Verlauf & Analyse</span>
-                </button>
-                <button onclick="switchTab('beans')" id="tab-beans" class="tab-btn flex-1 sm:flex-none px-4 py-3 text-sm font-medium border-b-2 transition flex items-center justify-center gap-2 whitespace-nowrap">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                    <span>Meine Bohnen</span>
-                </button>
-            </nav>
+            </div>
         </div>
     </header>
 
     <!-- ================= HAUPTBEREICH ================= -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:py-8">
 
         <!-- ==================== TAB 1: NEUER BEZUG ==================== -->
         <section id="view-new-shot" class="view-section fade-in">
@@ -145,7 +148,7 @@
                     <div>
                         <label for="shotBean" class="block text-sm font-semibold text-espresso-800 mb-1.5">Bohne *</label>
                         <div class="flex gap-2">
-                            <select id="shotBean" required onchange="updateBeanDialInHint()" class="flex-1 rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2.5 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 focus:border-caramel-500 transition">
+                            <select id="shotBean" required onchange="updateBeanDialInHint()" class="flex-1 rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2.5 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
                                 <!-- Optionen werden per JS geladen -->
                             </select>
                             <button type="button" onclick="openBeanModal()" class="px-3.5 py-2.5 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-800 font-semibold text-sm border border-crema-300 transition flex items-center gap-1 whitespace-nowrap">
@@ -165,21 +168,25 @@
 
                     <!-- Parameter Grid: Mahlgrad, Zeit + Stoppuhr, Dosis, Output -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Mahlgrad -->
+                        <!-- Mahlgrad mit +/- Schritt-Buttons -->
                         <div>
                             <label for="shotGrind" class="block text-sm font-semibold text-espresso-800 mb-1.5">Mahlgrad *</label>
-                            <input type="text" id="shotGrind" required placeholder="z. B. 14.5, 2.4 oder Fein 3" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2.5 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="adjustGrind(-0.5)" title="Feiner (-0.5)" class="px-3 py-2.5 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-900 font-bold text-sm border border-crema-300 transition active:scale-95">−</button>
+                                <input type="text" id="shotGrind" required placeholder="z. B. 14.5" class="flex-1 min-w-0 text-center rounded-xl border border-crema-300 bg-crema-50/50 px-3 py-2.5 text-sm font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
+                                <button type="button" onclick="adjustGrind(0.5)" title="Gröber (+0.5)" class="px-3 py-2.5 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-900 font-bold text-sm border border-crema-300 transition active:scale-95">+</button>
+                            </div>
                         </div>
 
-                        <!-- Extraktionszeit + Stoppuhr -->
+                        <!-- Extraktionszeit + Live-Stoppuhr -->
                         <div>
                             <label for="shotTime" class="block text-sm font-semibold text-espresso-800 mb-1.5">Extraktionszeit (Sek.) *</label>
-                            <div class="flex gap-2">
-                                <div class="relative flex-1">
-                                    <input type="number" id="shotTime" step="0.1" min="0" required placeholder="28" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 pl-3.5 pr-8 py-2.5 text-sm font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-espresso-700/60">s</span>
+                            <div class="flex gap-1.5">
+                                <div class="relative flex-1 min-w-0">
+                                    <input type="number" id="shotTime" step="0.1" min="0" required placeholder="28.0" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 pl-3.5 pr-7 py-2.5 text-sm font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-espresso-700/60">s</span>
                                 </div>
-                                <button type="button" id="stopwatchToggleBtn" onclick="toggleStopwatch()" class="px-3.5 py-2.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-crema-50 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm min-w-[82px] justify-center">
+                                <button type="button" id="stopwatchToggleBtn" onclick="toggleStopwatch()" class="px-3 py-2.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-crema-50 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm min-w-[78px] justify-center">
                                     <svg id="stopwatchIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                     <span id="stopwatchLabel">Start</span>
                                 </button>
@@ -189,34 +196,32 @@
                             </div>
                         </div>
 
-                        <!-- Kaffeemehl / Dosis (Optional) -->
+                        <!-- Dosis (Standard 18.0g) -->
                         <div>
-                            <label for="shotDose" class="block text-sm font-semibold text-espresso-800 mb-1.5">
-                                Kaffeemehl / Dosis <span class="text-xs font-normal text-espresso-700/60">(optional)</span>
-                            </label>
+                            <label for="shotDose" class="block text-sm font-semibold text-espresso-800 mb-1.5">Dosis (Kaffeemehl)</label>
                             <div class="relative">
                                 <input type="number" id="shotDose" step="0.1" min="0" value="18.0" oninput="updateBrewRatio()" placeholder="18.0" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 pl-3.5 pr-8 py-2.5 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
                                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-espresso-700/60">g</span>
                             </div>
                         </div>
 
-                        <!-- Extraktionsmenge / Output -->
+                        <!-- Extraktionsmenge / Output (Standard 40.0g) -->
                         <div>
                             <label for="shotYield" class="block text-sm font-semibold text-espresso-800 mb-1.5">Extraktionsmenge (Output) *</label>
                             <div class="relative">
-                                <input type="number" id="shotYield" step="0.1" min="0" required oninput="updateBrewRatio()" placeholder="36.0" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 pl-3.5 pr-8 py-2.5 text-sm font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
+                                <input type="number" id="shotYield" step="0.1" min="0" value="40.0" required oninput="updateBrewRatio()" placeholder="40.0" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 pl-3.5 pr-8 py-2.5 text-sm font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition">
                                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-espresso-700/60">g</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Live Brew Ratio Anzeige -->
-                    <div id="brewRatioBox" class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-crema-50 border border-crema-200 text-sm">
+                    <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-crema-50 border border-crema-200 text-sm">
                         <span class="text-espresso-700/80 font-medium">Berechnete Brew Ratio:</span>
-                        <span id="brewRatioDisplay" class="font-bold text-caramel-700 tracking-wide">–</span>
+                        <span id="brewRatioDisplay" class="font-bold text-caramel-700 tracking-wide">1 : 2.2</span>
                     </div>
 
-                    <!-- Bewertungsskala 1 - 10 -->
+                    <!-- Farbige Bewertungsskala 1 - 10 -->
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label class="block text-sm font-semibold text-espresso-800">Bewertung (1–10) *</label>
@@ -232,19 +237,19 @@
                     <div>
                         <label for="shotNotes" class="block text-sm font-semibold text-espresso-800 mb-1.5">Notizen & Geschmack</label>
                         <div class="flex flex-wrap gap-1.5 mb-2">
-                            <button type="button" onclick="appendNoteTag('Ausgewogen')" class="note-tag px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Ausgewogen</button>
-                            <button type="button" onclick="appendNoteTag('Süß')" class="note-tag px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Süß</button>
-                            <button type="button" onclick="appendNoteTag('Zu sauer')" class="note-tag px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Zu sauer</button>
-                            <button type="button" onclick="appendNoteTag('Zu bitter')" class="note-tag px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Zu bitter</button>
-                            <button type="button" onclick="appendNoteTag('Channeling')" class="note-tag px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Channeling</button>
-                            <button type="button" onclick="appendNoteTag('Tolle Crema')" class="note-tag px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Tolle Crema</button>
-                            <button type="button" onclick="appendNoteTag('Wässrig')" class="note-tag px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Wässrig</button>
+                            <button type="button" onclick="appendNoteTag('Ausgewogen')" class="px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Ausgewogen</button>
+                            <button type="button" onclick="appendNoteTag('Zu sauer')" class="px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Zu sauer</button>
+                            <button type="button" onclick="appendNoteTag('Zu bitter')" class="px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Zu bitter</button>
+                            <button type="button" onclick="appendNoteTag('Channeling')" class="px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Channeling</button>
+                            <button type="button" onclick="appendNoteTag('Süß')" class="px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Süß</button>
+                            <button type="button" onclick="appendNoteTag('Crema top')" class="px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Crema top</button>
+                            <button type="button" onclick="appendNoteTag('Wässrig')" class="px-2.5 py-1 rounded-lg bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-medium transition">+ Wässrig</button>
                         </div>
                         <textarea id="shotNotes" rows="3" placeholder="Geschmacksnoten, Crema, Säure, Bitterkeit, Puck-Vorbereitung..." class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2.5 text-sm text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500 transition"></textarea>
                     </div>
 
                     <!-- Submit Button -->
-                    <button type="submit" id="saveShotBtn" class="w-full py-3.5 rounded-xl bg-caramel-500 hover:bg-caramel-600 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                    <button type="submit" id="saveShotBtn" class="w-full py-3.5 rounded-xl bg-caramel-500 hover:bg-caramel-600 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 active:scale-[0.99]">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         <span>Bezug speichern</span>
                     </button>
@@ -252,55 +257,32 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: VERLAUF & ANALYSE ==================== -->
-        <section id="view-history" class="view-section hidden fade-in space-y-6">
-            <!-- Kennzahlen / KPIs -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white rounded-2xl p-5 border border-crema-200 shadow-sm flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-crema-100 text-caramel-600 flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-espresso-700/70 uppercase tracking-wider">Bezüge gesamt</p>
-                        <p id="statTotalShots" class="text-2xl font-bold text-espresso-900 mt-0.5">0</p>
-                    </div>
+        <!-- ==================== TAB 2: VERLAUF ==================== -->
+        <section id="view-history" class="view-section hidden fade-in space-y-5">
+            <!-- Kompakte Statistik-Karten -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-crema-200 shadow-sm">
+                    <p class="text-[10px] sm:text-xs font-semibold text-espresso-700/70 uppercase tracking-wider">Bezüge</p>
+                    <p id="statTotalShots" class="text-xl sm:text-2xl font-bold text-espresso-900 mt-1">0</p>
                 </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-crema-200 shadow-sm flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-espresso-700/70 uppercase tracking-wider">Ø Bewertung</p>
-                        <p id="statAvgRating" class="text-2xl font-bold text-espresso-900 mt-0.5">–</p>
-                    </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-crema-200 shadow-sm">
+                    <p class="text-[10px] sm:text-xs font-semibold text-espresso-700/70 uppercase tracking-wider">Ø Bewertung</p>
+                    <p id="statAvgRating" class="text-xl sm:text-2xl font-bold text-caramel-700 mt-1">–</p>
                 </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-crema-200 shadow-sm flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-espresso-700/70 uppercase tracking-wider">Beste Bohne</p>
-                        <p id="statBestBean" class="text-base font-bold text-espresso-900 mt-0.5 truncate">–</p>
-                    </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-crema-200 shadow-sm">
+                    <p class="text-[10px] sm:text-xs font-semibold text-espresso-700/70 uppercase tracking-wider">Bestes Erg.</p>
+                    <p id="statBestScore" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">–</p>
                 </div>
             </div>
 
-            <!-- Filter & Suche -->
-            <div class="bg-white rounded-2xl p-4 border border-crema-200 shadow-sm flex flex-col sm:flex-row gap-3">
+            <!-- Filter & Volltextsuche -->
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-crema-200 shadow-sm flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
                     <svg class="w-4 h-4 text-espresso-700/50 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="In Notizen oder Bohnen suchen..." class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-crema-300 bg-crema-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
+                    <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="Suche in Notizen, Mahlgrad, Bohnen..." class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-crema-300 bg-crema-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
                 </div>
-                <select id="filterBean" onchange="renderHistory()" class="sm:w-48 px-3.5 py-2 rounded-xl border border-crema-300 bg-crema-50/50 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500">
+                <select id="filterBean" onchange="renderHistory()" class="sm:w-52 px-3.5 py-2 rounded-xl border border-crema-300 bg-crema-50/50 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500">
                     <option value="all">Alle Bohnen</option>
-                </select>
-                <select id="sortShots" onchange="renderHistory()" class="sm:w-48 px-3.5 py-2 rounded-xl border border-crema-300 bg-crema-50/50 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500">
-                    <option value="date-desc">Neueste zuerst</option>
-                    <option value="date-asc">Älteste zuerst</option>
-                    <option value="rating-desc">Beste Bewertung</option>
-                    <option value="rating-asc">Schlechteste Bewertung</option>
                 </select>
             </div>
 
@@ -311,17 +293,17 @@
         </section>
 
         <!-- ==================== TAB 3: MEINE BOHNEN ==================== -->
-        <section id="view-beans" class="view-section hidden fade-in space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section id="view-beans" class="view-section hidden fade-in space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="font-serif text-2xl font-bold text-espresso-900">Meine Bohnen</h2>
-                    <p class="text-sm text-espresso-700/70">Verwalte deine Kaffeesorten und sieh sofort das beste Dial-In-Rezept.</p>
+                    <p class="text-sm text-espresso-700/70">Deine Röstungen inkl. bestem Dial-In-Rezept.</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="toggleArchivedBeans()" id="toggleArchivedBtn" class="px-3.5 py-2.5 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-semibold border border-crema-300 transition">
+                    <button onclick="toggleArchivedBeans()" id="toggleArchivedBtn" class="px-3.5 py-2 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-800 text-xs font-semibold border border-crema-300 transition">
                         Archivierte anzeigen
                     </button>
-                    <button onclick="openBeanModal()" class="px-4 py-2.5 rounded-xl bg-caramel-500 hover:bg-caramel-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                    <button onclick="openBeanModal()" class="px-4 py-2 rounded-xl bg-caramel-500 hover:bg-caramel-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                         <span>Neue Bohne</span>
                     </button>
@@ -336,10 +318,122 @@
 
     </main>
 
-    <!-- ================= FOOTER ================= -->
-    <footer class="mt-auto py-6 text-center text-xs text-espresso-700/60 border-t border-crema-200 bg-crema-50">
-        <p>Espresso Log – Alle Daten werden lokal in deinem Browser gespeichert.</p>
-    </footer>
+    <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-espresso-900 text-crema-200 border-t border-crema-300/15 z-30 pb-safe shadow-2xl" aria-label="Mobile Navigation">
+        <div class="grid grid-cols-3 h-15">
+            <button onclick="switchTab('new-shot')" id="tab-mobile-new-shot" class="mobile-tab-btn flex flex-col items-center justify-center py-2 gap-1 text-[11px] font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Neuer Bezug</span>
+            </button>
+            <button onclick="switchTab('history')" id="tab-mobile-history" class="mobile-tab-btn flex flex-col items-center justify-center py-2 gap-1 text-[11px] font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span>Verlauf</span>
+            </button>
+            <button onclick="switchTab('beans')" id="tab-mobile-beans" class="mobile-tab-btn flex flex-col items-center justify-center py-2 gap-1 text-[11px] font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span>Meine Bohnen</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= MODAL: CLOUD-SYNC & BACKUP ================= -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso-900/65 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-crema-200 w-full max-w-lg my-auto overflow-hidden fade-in">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-espresso-900 text-crema-50 flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-lg font-bold">Cloud-Sync & Backup</h3>
+                    <p id="syncModalSubtitle" class="text-xs text-crema-300/80">Echtzeit-Synchronisation via Firebase Firestore</p>
+                </div>
+                <button onclick="closeSyncModal()" class="p-1.5 rounded-lg text-crema-200 hover:bg-espresso-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Fehler-Banner im Modal -->
+                <div id="syncErrorBox" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-medium"></div>
+
+                <!-- Aktueller Modus / Status -->
+                <div class="p-4 rounded-xl bg-crema-50 border border-crema-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-espresso-700/70">Aktiver Modus</span>
+                        <span id="syncModeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-crema-200 text-espresso-900">Lokal</span>
+                    </div>
+                    <p id="syncUserInfo" class="text-xs text-espresso-800">Daten werden aktuell nur lokal auf diesem Gerät gespeichert.</p>
+
+                    <!-- Migrations-Hinweis & Button (wenn Cloud aktiv & lokale Daten vorhanden) -->
+                    <div id="migrationBox" class="hidden pt-2 mt-2 border-t border-crema-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span id="migrationText" class="text-xs text-caramel-700 font-medium">Lokale Daten gefunden!</span>
+                        <button type="button" onclick="migrateLocalDataToCloud()" class="px-3 py-1.5 rounded-lg bg-caramel-500 hover:bg-caramel-600 text-white text-xs font-semibold transition whitespace-nowrap">
+                            Lokale Daten in Cloud hochladen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- E-Mail & Passwort Login (nur bei eigener Firebase-Config) -->
+                <div id="customAuthSection" class="hidden space-y-3 p-4 rounded-xl border border-crema-200 bg-white">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-espresso-900">Firebase Konto (PC & iPhone)</h4>
+                        <button type="button" id="logoutBtn" onclick="handleLogout()" class="hidden text-xs font-semibold text-red-600 hover:underline">Abmelden</button>
+                    </div>
+
+                    <form id="authForm" onsubmit="handleEmailAuth(event)" class="space-y-3">
+                        <div>
+                            <label for="authEmail" class="block text-xs font-semibold text-espresso-800 mb-1">E-Mail-Adresse</label>
+                            <input type="email" id="authEmail" required placeholder="name@beispiel.de" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
+                        </div>
+                        <div>
+                            <label for="authPassword" class="block text-xs font-semibold text-espresso-800 mb-1">Passwort (mind. 6 Zeichen)</label>
+                            <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="submit" data-action="login" onclick="setAuthAction('login')" class="py-2.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-crema-50 text-xs font-bold transition">
+                                Anmelden
+                            </button>
+                            <button type="submit" data-action="register" onclick="setAuthAction('register')" class="py-2.5 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-900 border border-crema-300 text-xs font-bold transition">
+                                Neu registrieren
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Eigene Firebase-Konfiguration -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="firebaseConfigInput" class="text-sm font-bold text-espresso-900">Eigene Firebase-Konfiguration</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="copyFirebaseConfig()" id="copyConfigBtn" class="hidden text-xs font-semibold text-caramel-700 hover:underline">Config kopieren</button>
+                            <button type="button" onclick="clearFirebaseConfig()" id="clearConfigBtn" class="hidden text-xs font-semibold text-red-600 hover:underline">Entfernen</button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-espresso-700/75">
+                        Füge hier dein <code class="bg-crema-100 px-1 rounded">firebaseConfig</code> JSON oder JS-Snippet aus der Firebase Console ein, um zwischen PC und iPhone zu synchronisieren.
+                    </p>
+                    <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}' class="w-full rounded-xl border border-crema-300 bg-crema-50/50 p-3 text-xs font-mono text-espresso-900 focus:outline-none focus:ring-2 focus:ring-caramel-500"></textarea>
+                    <button type="button" onclick="saveCustomFirebaseConfig()" class="w-full py-2.5 rounded-xl bg-caramel-500 hover:bg-caramel-600 text-white text-xs font-bold shadow-sm transition">
+                        Firebase-Konfiguration speichern & verbinden
+                    </button>
+                </div>
+
+                <!-- JSON Backup (Export / Import) -->
+                <div class="pt-4 border-t border-crema-200 space-y-2.5">
+                    <h4 class="text-sm font-bold text-espresso-900">Lokales JSON-Backup</h4>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="exportData()" class="py-2.5 px-3 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-900 text-xs font-semibold border border-crema-300 transition flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>JSON Export</span>
+                        </button>
+                        <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-crema-100 hover:bg-crema-200 text-espresso-900 text-xs font-semibold border border-crema-300 transition flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span>JSON Import</span>
+                            <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ================= MODAL: BOHNE ERSTELLEN / BEARBEITEN ================= -->
     <div id="beanModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso-900/60 backdrop-blur-sm p-4">
@@ -354,29 +448,20 @@
                 <input type="hidden" id="editBeanId" value="">
                 <div>
                     <label for="beanName" class="block text-sm font-semibold text-espresso-800 mb-1">Name der Bohne *</label>
-                    <input type="text" id="beanName" required placeholder="z. B. Äthiopien Sidamo oder Haus-Espresso" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
+                    <input type="text" id="beanName" required placeholder="z. B. Äthiopien Sidamo" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="beanRoaster" class="block text-sm font-semibold text-espresso-800 mb-1">Rösterei</label>
+                        <label for="beanRoaster" class="block text-sm font-semibold text-espresso-800 mb-1">Röster</label>
                         <input type="text" id="beanRoaster" placeholder="z. B. Rösttrommel" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
                     </div>
                     <div>
-                        <label for="beanRoastLevel" class="block text-sm font-semibold text-espresso-800 mb-1">Röstgrad</label>
-                        <select id="beanRoastLevel" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
-                            <option value="Espresso-Röstung">Espresso-Röstung</option>
-                            <option value="Hell">Hell</option>
-                            <option value="Mittel">Mittel</option>
-                            <option value="Dunkel">Dunkel</option>
-                        </select>
+                        <label for="beanRoastDate" class="block text-sm font-semibold text-espresso-800 mb-1">Röstdatum</label>
+                        <input type="date" id="beanRoastDate" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
                     </div>
                 </div>
                 <div>
-                    <label for="beanRoastDate" class="block text-sm font-semibold text-espresso-800 mb-1">Röstdatum</label>
-                    <input type="date" id="beanRoastDate" class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500">
-                </div>
-                <div>
-                    <label for="beanNotes" class="block text-sm font-semibold text-espresso-800 mb-1">Geschmacksnoten / Beschreibung</label>
+                    <label for="beanNotes" class="block text-sm font-semibold text-espresso-800 mb-1">Notizen / Geschmacksprofil</label>
                     <textarea id="beanNotes" rows="2" placeholder="z. B. Dunkle Schokolade, Haselnuss, leichte Kirsche..." class="w-full rounded-xl border border-crema-300 bg-crema-50/50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
@@ -400,24 +485,60 @@
     </div>
 
     <!-- ================= TOAST BENACHRICHTIGUNG ================= -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast" class="fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-espresso-900 text-crema-50 px-4 py-3 rounded-xl shadow-lg border border-crema-300/20 text-sm font-medium flex items-center gap-2.5">
-            <span id="toastIcon" class="text-caramel-500">✓</span>
+            <span id="toastIcon" class="text-caramel-500 font-bold">✓</span>
             <span id="toastMessage">Gespeichert</span>
         </div>
     </div>
 
-    <!-- ================= JAVASCRIPT LOGIK ================= -->
-    <script>
+    <!-- ================= FIREBASE MODULAR SDK (v11) & APP-LOGIK ================= -->
+    <script type="module">
+        import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // ==========================================
-        // 1. ZUSTAND & KONSTANTEN
+        // 1. KONSTANTEN & GLOBALER ZUSTAND
         // ==========================================
-        const STORAGE_KEY_BEANS = 'espresso_log_beans_v1';
-        const STORAGE_KEY_SHOTS = 'espresso_log_shots_v1';
+        const LS_BEANS = 'espresso_log_beans_v1';
+        const LS_SHOTS = 'espresso_log_shots_v1';
+        const LS_CUSTOM_FB = 'espresso_log_custom_fb_config';
 
         let beans = [];
         let shots = [];
         let showArchivedBeans = false;
+        let currentTab = 'new-shot';
+
+        // Firebase Zustand
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let currentUser = null;
+        let syncMode = 'local'; // 'local' | 'custom' | 'preview'
+        let unsubBeans = null;
+        let unsubShots = null;
+        let unsubAuth = null;
+        let authAction = 'login';
 
         // Stoppuhr-Status
         let stopwatchInterval = null;
@@ -425,153 +546,559 @@
         let stopwatchElapsed = 0;
         let isStopwatchRunning = false;
 
-        // Bewertungs-Beschriftungen (1-10)
         const RATING_LABELS = {
-            1: 'Ungenießbar',
-            2: 'Sehr schlecht',
-            3: 'Schlecht',
-            4: 'Unterdurchschnittlich',
-            5: 'Okay',
-            6: 'Ganz gut',
-            7: 'Gut',
-            8: 'Sehr gut',
-            9: 'Hervorragend',
-            10: 'God Shot!'
+            1: 'Ungenießbar', 2: 'Sehr schlecht', 3: 'Schlecht', 4: 'Schwach',
+            5: 'Okay', 6: 'Ganz gut', 7: 'Gut', 8: 'Sehr gut',
+            9: 'Hervorragend', 10: 'God Shot!'
         };
 
         // ==========================================
-        // 2. INITIALISIERUNG & BEISPIELDATEN
+        // 2. INITIALISIERUNG & DUAL-MODE FIREBASE
         // ==========================================
-        function initApp() {
-            loadData();
+        async function initApp() {
             buildRatingButtons();
+            loadLocalData();
             populateBeanSelects();
             updateBrewRatio();
             switchTab('new-shot');
+
+            // Online/Offline Events beobachten
+            window.addEventListener('online', () => {
+                if (currentUser && syncMode !== 'local') setSyncStatus('active', 'Cloud aktiv');
+            });
+            window.addEventListener('offline', () => {
+                if (syncMode !== 'local') setSyncStatus('offline', 'Offline (Cache)');
+            });
+
+            // Firebase Dual-Mode prüfen
+            const savedCustomConfig = localStorage.getItem(LS_CUSTOM_FB);
+            if (savedCustomConfig) {
+                try {
+                    const parsed = parseFirebaseConfig(savedCustomConfig);
+                    document.getElementById('firebaseConfigInput').value = JSON.stringify(parsed, null, 2);
+                    await connectFirebase(parsed, 'custom');
+                    return;
+                } catch (err) {
+                    console.error('Ungültige gespeicherte Firebase-Config:', err);
+                    showSyncError('Gespeicherte Firebase-Konfiguration ist ungültig.');
+                }
+            }
+
+            // Fallback: Integrierte Vorschau-Umgebung
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    const previewConfig = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                    await connectFirebase(previewConfig, 'preview');
+                    return;
+                } catch (err) {
+                    console.error('Preview Firebase Init Fehler:', err);
+                }
+            }
+
+            // Fallback: Lokal
+            setSyncStatus('local', 'Lokal');
+            updateSyncModalUI();
         }
 
-        function loadData() {
-            try {
-                const storedBeans = localStorage.getItem(STORAGE_KEY_BEANS);
-                const storedShots = localStorage.getItem(STORAGE_KEY_SHOTS);
+        async function connectFirebase(config, mode) {
+            cleanupFirebaseListeners();
+            if (fbApp) {
+                try { await deleteApp(fbApp); } catch {}
+                fbApp = null;
+            }
 
-                if (storedBeans && storedShots) {
-                    beans = JSON.parse(storedBeans);
-                    shots = JSON.parse(storedShots);
+            syncMode = mode;
+            setSyncStatus('syncing', 'Verbinde...');
+            clearSyncError();
+
+            try {
+                fbApp = initializeApp(config, 'espresso-log-' + Date.now());
+                fbAuth = getAuth(fbApp);
+
+                // Offline-Persistenz aktivieren mit Fallback auf Standard getFirestore
+                try {
+                    fbDb = initializeFirestore(fbApp, {
+                        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+                    });
+                } catch {
+                    fbDb = getFirestore(fbApp);
+                }
+
+                // Auth State Listener
+                unsubAuth = onAuthStateChanged(fbAuth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        subscribeToFirestore(user.uid);
+                        setSyncStatus(navigator.onLine ? 'active' : 'offline', navigator.onLine ? 'Cloud aktiv' : 'Offline (Cache)');
+                    } else {
+                        cleanupFirestoreSnapshots();
+                        loadLocalData();
+                        refreshAllViews();
+                        setSyncStatus('local', mode === 'custom' ? 'Nicht angemeldet' : 'Lokal');
+                    }
+                    updateSyncModalUI();
+                });
+
+                // Im Preview-Modus automatisch authentifizieren
+                if (mode === 'preview') {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(fbAuth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(fbAuth);
+                    }
+                }
+
+                updateSyncModalUI();
+            } catch (err) {
+                console.error('Firebase Verbindungsfehler:', err);
+                syncMode = 'local';
+                setSyncStatus('error', 'Sync-Fehler');
+                showSyncError('Verbindung zu Firebase fehlgeschlagen: ' + translateFirebaseError(err));
+                updateSyncModalUI();
+            }
+        }
+
+        function getCollectionRef(collectionName, uid) {
+            if (syncMode === 'custom') {
+                // Exakter Pfad für eigene Firebase-Projekte & einfache Security Rules
+                return collection(fbDb, 'users', uid, collectionName);
+            } else {
+                // Pfad für integrierte Vorschau-Umgebung
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                return collection(fbDb, 'artifacts', appId, 'users', uid, collectionName);
+            }
+        }
+
+        function getDocRef(collectionName, docId, uid) {
+            if (syncMode === 'custom') {
+                return doc(fbDb, 'users', uid, collectionName, docId);
+            } else {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                return doc(fbDb, 'artifacts', appId, 'users', uid, collectionName, docId);
+            }
+        }
+
+        function subscribeToFirestore(uid) {
+            cleanupFirestoreSnapshots();
+            setSyncStatus('syncing', 'Synchronisiere...');
+
+            const beansCol = getCollectionRef('beans', uid);
+            const shotsCol = getCollectionRef('shots', uid);
+
+            unsubBeans = onSnapshot(beansCol, (snapshot) => {
+                beans = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                beans.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+                refreshAllViews();
+                setSyncStatus(navigator.onLine ? 'active' : 'offline', navigator.onLine ? 'Cloud aktiv' : 'Offline (Cache)');
+                updateSyncModalUI();
+            }, (err) => {
+                console.error('Firestore Beans Error:', err);
+                setSyncStatus('error', 'Berechtigungsfehler');
+                showSyncError('Fehler beim Laden der Bohnen: ' + translateFirebaseError(err));
+            });
+
+            unsubShots = onSnapshot(shotsCol, (snapshot) => {
+                shots = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                shots.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                refreshAllViews();
+                setSyncStatus(navigator.onLine ? 'active' : 'offline', navigator.onLine ? 'Cloud aktiv' : 'Offline (Cache)');
+                updateSyncModalUI();
+            }, (err) => {
+                console.error('Firestore Shots Error:', err);
+                setSyncStatus('error', 'Berechtigungsfehler');
+                showSyncError('Fehler beim Laden der Bezüge: ' + translateFirebaseError(err));
+            });
+        }
+
+        function cleanupFirestoreSnapshots() {
+            if (unsubBeans) { unsubBeans(); unsubBeans = null; }
+            if (unsubShots) { unsubShots(); unsubShots = null; }
+        }
+
+        function cleanupFirebaseListeners() {
+            cleanupFirestoreSnapshots();
+            if (unsubAuth) { unsubAuth(); unsubAuth = null; }
+        }
+
+        function isCloudActive() {
+            return fbDb && currentUser && (syncMode === 'custom' || syncMode === 'preview');
+        }
+
+        // ==========================================
+        // 3. LOKALER SPEICHER & MIGRATION
+        // ==========================================
+        function loadLocalData() {
+            try {
+                const storedBeans = localStorage.getItem(LS_BEANS);
+                const storedShots = localStorage.getItem(LS_SHOTS);
+                if (storedBeans || storedShots) {
+                    beans = storedBeans ? JSON.parse(storedBeans) : [];
+                    shots = storedShots ? JSON.parse(storedShots) : [];
                 } else {
                     seedDemoData();
                 }
-            } catch (err) {
-                console.error('Fehler beim Laden aus LocalStorage:', err);
+            } catch {
                 seedDemoData();
             }
         }
 
-        function saveData() {
+        function saveLocalData() {
             try {
-                localStorage.setItem(STORAGE_KEY_BEANS, JSON.stringify(beans));
-                localStorage.setItem(STORAGE_KEY_SHOTS, JSON.stringify(shots));
+                localStorage.setItem(LS_BEANS, JSON.stringify(beans));
+                localStorage.setItem(LS_SHOTS, JSON.stringify(shots));
+            } catch {
+                showToast('Fehler beim lokalen Speichern.', true);
+            }
+        }
+
+        function getLocalStorageCounts() {
+            try {
+                const lb = JSON.parse(localStorage.getItem(LS_BEANS) || '[]');
+                const ls = JSON.parse(localStorage.getItem(LS_SHOTS) || '[]');
+                return { beans: lb, shots: ls };
+            } catch {
+                return { beans: [], shots: [] };
+            }
+        }
+
+        async function migrateLocalDataToCloud() {
+            if (!isCloudActive()) return;
+            const local = getLocalStorageCounts();
+            if (local.beans.length === 0 && local.shots.length === 0) {
+                showToast('Keine lokalen Daten zum Hochladen vorhanden.');
+                return;
+            }
+
+            try {
+                setSyncStatus('syncing', 'Lade hoch...');
+                const batch = writeBatch(fbDb);
+                let uploadedCount = 0;
+
+                const existingBeanIds = new Set(beans.map(b => b.id));
+                const existingShotIds = new Set(shots.map(s => s.id));
+
+                local.beans.forEach(b => {
+                    if (!existingBeanIds.has(b.id)) {
+                        batch.set(getDocRef('beans', b.id, currentUser.uid), b);
+                        uploadedCount++;
+                    }
+                });
+
+                local.shots.forEach(s => {
+                    if (!existingShotIds.has(s.id)) {
+                        batch.set(getDocRef('shots', s.id, currentUser.uid), s);
+                        uploadedCount++;
+                    }
+                });
+
+                if (uploadedCount > 0) {
+                    await batch.commit();
+                    showToast(`${uploadedCount} Einträge in die Cloud übertragen!`);
+                } else {
+                    showToast('Alle lokalen Daten sind bereits in der Cloud.');
+                }
+                setSyncStatus('active', 'Cloud aktiv');
             } catch (err) {
-                showToast('Fehler beim Speichern im Browser.', true);
+                console.error('Migrationsfehler:', err);
+                showSyncError('Upload fehlgeschlagen: ' + translateFirebaseError(err));
+                setSyncStatus('error', 'Upload-Fehler');
             }
         }
 
         function seedDemoData() {
             const now = Date.now();
             const day = 86400000;
-
             beans = [
                 {
                     id: 'bean-demo-1',
                     name: 'Brasilien Fazenda Lagoa',
                     roaster: 'Rösttrommel',
-                    roastLevel: 'Espresso-Röstung',
                     roastDate: new Date(now - 14 * day).toISOString().split('T')[0],
                     notes: 'Vollmilchschokolade, geröstete Haselnuss, kaum Säure',
-                    archived: false
-                },
-                {
-                    id: 'bean-demo-2',
-                    name: 'Äthiopien Yirgacheffe',
-                    roaster: 'Five Elephant',
-                    roastLevel: 'Hell',
-                    roastDate: new Date(now - 10 * day).toISOString().split('T')[0],
-                    notes: 'Jasmin, Bergamotte, süße Pfirsichnote',
-                    archived: false
+                    archived: false,
+                    createdAt: new Date(now - 10 * day).toISOString()
                 }
             ];
-
             shots = [
                 {
                     id: 'shot-demo-1',
                     beanId: 'bean-demo-1',
-                    grind: '14.5',
-                    time: 23.0,
-                    dose: 18.0,
-                    yield: 38.0,
-                    rating: 6,
-                    notes: 'Lief etwas zu schnell, leicht sauer im Abgang. Nächstes Mal feiner mahlen.',
-                    createdAt: new Date(now - 2 * day).toISOString()
-                },
-                {
-                    id: 'shot-demo-2',
-                    beanId: 'bean-demo-1',
-                    grind: '13.8',
+                    grind: '14.0',
                     time: 28.5,
                     dose: 18.0,
-                    yield: 36.0,
+                    yield: 40.0,
                     rating: 9,
-                    notes: 'Ausgewogen, Süß, Tolle Crema. Super schokoladig und sirupartige Textur!',
-                    createdAt: new Date(now - 1 * day).toISOString()
-                },
-                {
-                    id: 'shot-demo-3',
-                    beanId: 'bean-demo-2',
-                    grind: '12.5',
-                    time: 31.0,
-                    dose: 18.0,
-                    yield: 45.0,
-                    rating: 8,
-                    notes: 'Fruchtig und klar bei 1:2.5 Ratio. Sehr angenehme Süße.',
-                    createdAt: new Date(now - 3600000 * 4).toISOString()
+                    notes: 'Ausgewogen, Süß, Crema top. Schokoladig und sirupartig.',
+                    createdAt: new Date(now - 3600000 * 5).toISOString()
                 }
             ];
-            saveData();
+            saveLocalData();
         }
 
         // ==========================================
-        // 3. NAVIGATION (TABS)
+        // 4. CLOUD-SYNC MODAL & AUTH HANDLER
         // ==========================================
-        function switchTab(tabName) {
-            // Alle Sektionen ausblenden
-            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            // Alle Tab-Buttons zurücksetzen
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('border-caramel-500', 'text-crema-50');
-                btn.classList.add('border-transparent', 'text-crema-300/70', 'hover:text-crema-100');
-            });
+        function parseFirebaseConfig(rawInput) {
+            let text = rawInput.trim();
+            if (!text) throw new Error('Bitte füge eine Firebase-Konfiguration ein.');
 
-            // Aktiven Tab einblenden
-            document.getElementById(`view-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.classList.remove('border-transparent', 'text-crema-300/70', 'hover:text-crema-100');
-            activeBtn.classList.add('border-caramel-500', 'text-crema-50');
+            // Extrahiere Objekt-Block {...} falls JS-Snippet eingefügt wurde
+            const firstBrace = text.indexOf('{');
+            const lastBrace = text.lastIndexOf('}');
+            if (firstBrace === -1 || lastBrace === -1) {
+                throw new Error('Kein gültiges JSON/Objekt gefunden.');
+            }
+            text = text.slice(firstBrace, lastBrace + 1);
 
-            // Ansichten aktualisieren
-            if (tabName === 'new-shot') {
-                populateBeanSelects();
-                updateBeanDialInHint();
-            } else if (tabName === 'history') {
-                populateBeanSelects();
-                renderHistory();
-            } else if (tabName === 'beans') {
-                renderBeans();
+            // Versuch 1: Direktes JSON.parse
+            try {
+                const obj = JSON.parse(text);
+                if (!obj.apiKey || !obj.projectId) throw new Error('apiKey oder projectId fehlt.');
+                return obj;
+            } catch {
+                // Versuch 2: Tolerantes Parsen von JS-Objektliteralen (ohne Anführungszeichen um Keys)
+                const normalized = text
+                    .replace(/\/\/.*$/gm, '') // Zeilenkommentare entfernen
+                    .replace(/\/\*[\s\S]*?\*\//g, '') // Blockkommentare entfernen
+                    .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":') // Keys in Anführungszeichen
+                    .replace(/'([^']*)'/g, '"$1"') // Einfache in doppelte Anführungszeichen
+                    .replace(/,\s*}/g, '}'); // Trailing Comma entfernen
+                const obj = JSON.parse(normalized);
+                if (!obj.apiKey || !obj.projectId) throw new Error('apiKey oder projectId fehlt.');
+                return obj;
             }
         }
 
+        async function saveCustomFirebaseConfig() {
+            const raw = document.getElementById('firebaseConfigInput').value;
+            clearSyncError();
+            try {
+                const parsed = parseFirebaseConfig(raw);
+                localStorage.setItem(LS_CUSTOM_FB, JSON.stringify(parsed));
+                document.getElementById('firebaseConfigInput').value = JSON.stringify(parsed, null, 2);
+                showToast('Konfiguration gespeichert. Verbinde...');
+                await connectFirebase(parsed, 'custom');
+            } catch (err) {
+                showSyncError('Ungültige Firebase-Konfiguration: ' + err.message);
+            }
+        }
+
+        async function clearFirebaseConfig() {
+            localStorage.removeItem(LS_CUSTOM_FB);
+            document.getElementById('firebaseConfigInput').value = '';
+            cleanupFirebaseListeners();
+            if (fbApp) {
+                try { await deleteApp(fbApp); } catch {}
+                fbApp = null;
+                fbAuth = null;
+                fbDb = null;
+            }
+            currentUser = null;
+            syncMode = 'local';
+            loadLocalData();
+            refreshAllViews();
+            setSyncStatus('local', 'Lokal');
+            clearSyncError();
+            updateSyncModalUI();
+            showToast('Eigene Firebase-Config entfernt (Lokal-Modus aktiv)');
+        }
+
+        function copyFirebaseConfig() {
+            const textarea = document.getElementById('firebaseConfigInput');
+            if (!textarea.value.trim()) return;
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Firebase-Config in Zwischenablage kopiert!');
+            } catch {
+                showToast('Kopieren fehlgeschlagen – bitte manuell markieren.', true);
+            }
+        }
+
+        function setAuthAction(action) {
+            authAction = action;
+        }
+
+        async function handleEmailAuth(event) {
+            event.preventDefault();
+            if (!fbAuth) return;
+            clearSyncError();
+
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+
+            try {
+                setSyncStatus('syncing', 'Anmelden...');
+                if (authAction === 'register') {
+                    await createUserWithEmailAndPassword(fbAuth, email, password);
+                    showToast('Konto erstellt & angemeldet!');
+                } else {
+                    await signInWithEmailAndPassword(fbAuth, email, password);
+                    showToast('Erfolgreich angemeldet!');
+                }
+                document.getElementById('authForm').reset();
+            } catch (err) {
+                setSyncStatus('error', 'Login-Fehler');
+                showSyncError(translateFirebaseError(err));
+            }
+        }
+
+        async function handleLogout() {
+            if (!fbAuth) return;
+            try {
+                await signOut(fbAuth);
+                showToast('Abgemeldet');
+            } catch (err) {
+                showSyncError('Fehler beim Abmelden: ' + err.message);
+            }
+        }
+
+        function updateSyncModalUI() {
+            const modeBadge = document.getElementById('syncModeBadge');
+            const userInfo = document.getElementById('syncUserInfo');
+            const customAuthSection = document.getElementById('customAuthSection');
+            const authForm = document.getElementById('authForm');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const migrationBox = document.getElementById('migrationBox');
+            const copyBtn = document.getElementById('copyConfigBtn');
+            const clearBtn = document.getElementById('clearConfigBtn');
+
+            const hasCustom = !!localStorage.getItem(LS_CUSTOM_FB);
+            copyBtn.classList.toggle('hidden', !hasCustom);
+            clearBtn.classList.toggle('hidden', !hasCustom);
+
+            if (syncMode === 'custom') {
+                modeBadge.textContent = 'Eigene Cloud';
+                modeBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                customAuthSection.classList.remove('hidden');
+
+                if (currentUser) {
+                    userInfo.textContent = `Angemeldet als ${currentUser.email} – Echtzeit-Sync aktiv.`;
+                    authForm.classList.add('hidden');
+                    logoutBtn.classList.remove('hidden');
+                } else {
+                    userInfo.textContent = 'Bitte melde dich mit E-Mail & Passwort an, um die Synchronisation zu starten.';
+                    authForm.classList.remove('hidden');
+                    logoutBtn.classList.add('hidden');
+                }
+            } else if (syncMode === 'preview') {
+                modeBadge.textContent = 'Vorschau-Cloud';
+                modeBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                customAuthSection.classList.add('hidden');
+                userInfo.textContent = currentUser
+                    ? `Verbunden mit Vorschau-Cloud (ID: ${currentUser.uid}).`
+                    : 'Verbinde mit Vorschau-Cloud...';
+            } else {
+                modeBadge.textContent = 'Lokal';
+                modeBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-crema-200 text-espresso-900';
+                customAuthSection.classList.add('hidden');
+                userInfo.textContent = 'Daten werden aktuell nur lokal im Browser gespeichert.';
+            }
+
+            // Migrations-Button anzeigen, wenn Cloud aktiv und lokale Daten vorhanden
+            const local = getLocalStorageCounts();
+            if (isCloudActive() && (local.beans.length > 0 || local.shots.length > 0)) {
+                migrationBox.classList.remove('hidden');
+                document.getElementById('migrationText').textContent =
+                    `Lokal: ${local.beans.length} Bohnen, ${local.shots.length} Bezüge`;
+            } else {
+                migrationBox.classList.add('hidden');
+            }
+        }
+
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById('syncStatusDot');
+            const label = document.getElementById('syncStatusText');
+            label.textContent = text;
+
+            dot.className = 'w-2.5 h-2.5 rounded-full ';
+            if (state === 'active') dot.className += 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
+            else if (state === 'syncing') dot.className += 'bg-amber-400 animate-pulse';
+            else if (state === 'offline') dot.className += 'bg-orange-400';
+            else if (state === 'error') dot.className += 'bg-red-500';
+            else dot.className += 'bg-crema-300';
+        }
+
+        function showSyncError(msg) {
+            const box = document.getElementById('syncErrorBox');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function clearSyncError() {
+            const box = document.getElementById('syncErrorBox');
+            box.textContent = '';
+            box.classList.add('hidden');
+        }
+
+        function translateFirebaseError(err) {
+            const code = err?.code || '';
+            if (code.includes('wrong-password') || code.includes('invalid-credential')) return 'E-Mail oder Passwort ist falsch.';
+            if (code.includes('user-not-found')) return 'Kein Konto mit dieser E-Mail gefunden.';
+            if (code.includes('email-already-in-use')) return 'Diese E-Mail-Adresse ist bereits registriert.';
+            if (code.includes('weak-password')) return 'Das Passwort muss mindestens 6 Zeichen lang sein.';
+            if (code.includes('permission-denied')) return 'Fehlende Firestore-Berechtigung! Prüfe deine Security Rules für users/{userId}.';
+            if (code.includes('operation-not-allowed')) return 'E-Mail/Passwort-Anmeldung ist in der Firebase Console nicht aktiviert.';
+            return err?.message || 'Unbekannter Fehler.';
+        }
+
         // ==========================================
-        // 4. BEWERTUNGSSKALA (1 - 10)
+        // 5. NAVIGATION (DESKTOP + MOBILE)
         // ==========================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            // Desktop Tabs
+            document.querySelectorAll('.desktop-tab-btn').forEach(btn => {
+                btn.classList.remove('border-caramel-500', 'text-crema-50');
+                btn.classList.add('border-transparent', 'text-crema-300/70', 'hover:text-crema-100');
+            });
+            const dBtn = document.getElementById(`tab-desktop-${tabName}`);
+            if (dBtn) {
+                dBtn.classList.remove('border-transparent', 'text-crema-300/70', 'hover:text-crema-100');
+                dBtn.classList.add('border-caramel-500', 'text-crema-50');
+            }
+
+            // Mobile Bottom Tabs
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                btn.classList.remove('text-caramel-500');
+                btn.classList.add('text-crema-300/60');
+            });
+            const mBtn = document.getElementById(`tab-mobile-${tabName}`);
+            if (mBtn) {
+                mBtn.classList.remove('text-crema-300/60');
+                mBtn.classList.add('text-caramel-500');
+            }
+
+            refreshAllViews();
+        }
+
+        function refreshAllViews() {
+            populateBeanSelects();
+            updateBeanDialInHint();
+            if (currentTab === 'history') renderHistory();
+            if (currentTab === 'beans') renderBeans();
+        }
+
+        // ==========================================
+        // 6. MAHLGRAD, STOPPUHR, RATIO & RATING
+        // ==========================================
+        function adjustGrind(delta) {
+            const input = document.getElementById('shotGrind');
+            const val = input.value.trim().replace(',', '.');
+            const num = parseFloat(val);
+            if (!isNaN(num)) {
+                const next = Math.max(0, +(num + delta).toFixed(2));
+                input.value = next;
+            } else if (!val) {
+                input.value = delta > 0 ? '10.0' : '9.5';
+            }
+        }
+
         function buildRatingButtons() {
             const container = document.getElementById('ratingButtonsContainer');
             container.innerHTML = '';
@@ -587,17 +1114,11 @@
         }
 
         function getRatingColorClasses(rating, isSelected = false) {
-            if (rating <= 3) {
-                return isSelected ? 'bg-red-600 text-white border-red-600 shadow-md scale-105' : 'bg-red-100 text-red-800 border-red-200';
-            } else if (rating <= 5) {
-                return isSelected ? 'bg-orange-500 text-white border-orange-500 shadow-md scale-105' : 'bg-orange-100 text-orange-800 border-orange-200';
-            } else if (rating <= 7) {
-                return isSelected ? 'bg-amber-500 text-white border-amber-500 shadow-md scale-105' : 'bg-amber-100 text-amber-800 border-amber-200';
-            } else if (rating <= 9) {
-                return isSelected ? 'bg-emerald-600 text-white border-emerald-600 shadow-md scale-105' : 'bg-emerald-100 text-emerald-800 border-emerald-200';
-            } else {
-                return isSelected ? 'bg-caramel-500 text-white border-caramel-600 shadow-md scale-105 ring-2 ring-amber-300' : 'bg-amber-100 text-caramel-700 border-caramel-300';
-            }
+            if (rating <= 3) return isSelected ? 'bg-red-600 text-white border-red-600 shadow-md scale-105' : 'bg-red-100 text-red-800 border-red-200';
+            if (rating <= 5) return isSelected ? 'bg-orange-500 text-white border-orange-500 shadow-md scale-105' : 'bg-orange-100 text-orange-800 border-orange-200';
+            if (rating <= 7) return isSelected ? 'bg-amber-500 text-white border-amber-500 shadow-md scale-105' : 'bg-amber-100 text-amber-800 border-amber-200';
+            if (rating <= 9) return isSelected ? 'bg-emerald-600 text-white border-emerald-600 shadow-md scale-105' : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            return isSelected ? 'bg-caramel-500 text-white border-caramel-600 shadow-md scale-105 ring-2 ring-amber-300' : 'bg-amber-100 text-caramel-700 border-caramel-300';
         }
 
         function selectRating(value) {
@@ -609,17 +1130,10 @@
             document.querySelectorAll('.rating-btn').forEach(btn => {
                 const r = parseInt(btn.dataset.rating, 10);
                 btn.className = 'rating-btn h-11 rounded-xl font-bold text-sm border transition flex items-center justify-center ';
-                if (r === value) {
-                    btn.className += getRatingColorClasses(r, true);
-                } else {
-                    btn.className += 'border-crema-300 bg-crema-50 text-espresso-800 hover:bg-crema-200';
-                }
+                btn.className += (r === value) ? getRatingColorClasses(r, true) : 'border-crema-300 bg-crema-50 text-espresso-800 hover:bg-crema-200';
             });
         }
 
-        // ==========================================
-        // 5. STOPPUHR & BREW RATIO
-        // ==========================================
         function toggleStopwatch() {
             const btn = document.getElementById('stopwatchToggleBtn');
             const label = document.getElementById('stopwatchLabel');
@@ -627,14 +1141,13 @@
             const timeInput = document.getElementById('shotTime');
 
             if (!isStopwatchRunning) {
-                // Starten
                 const currentVal = parseFloat(timeInput.value) || 0;
                 stopwatchElapsed = currentVal * 1000;
                 stopwatchStartTime = Date.now() - stopwatchElapsed;
                 isStopwatchRunning = true;
 
-                btn.classList.remove('bg-espresso-900', 'hover:bg-espresso-800');
-                btn.classList.add('bg-red-600', 'hover:bg-red-700');
+                btn.classList.replace('bg-espresso-900', 'bg-red-600');
+                btn.classList.replace('hover:bg-espresso-800', 'hover:bg-red-700');
                 label.textContent = 'Stopp';
                 icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="1"/>';
 
@@ -643,11 +1156,10 @@
                     timeInput.value = (stopwatchElapsed / 1000).toFixed(1);
                 }, 100);
             } else {
-                // Stoppen
                 clearInterval(stopwatchInterval);
                 isStopwatchRunning = false;
-                btn.classList.remove('bg-red-600', 'hover:bg-red-700');
-                btn.classList.add('bg-espresso-900', 'hover:bg-espresso-800');
+                btn.classList.replace('bg-red-600', 'bg-espresso-900');
+                btn.classList.replace('hover:bg-red-700', 'hover:bg-espresso-800');
                 label.textContent = 'Start';
                 icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
             }
@@ -663,13 +1175,7 @@
             const dose = parseFloat(document.getElementById('shotDose').value);
             const yieldVal = parseFloat(document.getElementById('shotYield').value);
             const display = document.getElementById('brewRatioDisplay');
-
-            if (dose > 0 && yieldVal > 0) {
-                const ratio = (yieldVal / dose).toFixed(1);
-                display.textContent = `1 : ${ratio}`;
-            } else {
-                display.textContent = '–';
-            }
+            display.textContent = (dose > 0 && yieldVal > 0) ? `1 : ${(yieldVal / dose).toFixed(1)}` : '–';
         }
 
         function appendNoteTag(tag) {
@@ -681,7 +1187,7 @@
         }
 
         // ==========================================
-        // 6. DIAL-IN HINWEIS & BEZUG SPEICHERN
+        // 7. CRUD: BEZÜGE (SHOTS)
         // ==========================================
         function getBestShotForBean(beanId) {
             const beanShots = shots.filter(s => s.beanId === beanId);
@@ -707,7 +1213,7 @@
 
             hintText.innerHTML = `
                 <p class="font-bold text-espresso-900">Bester Bezug (${bestShot.rating}/10):</p>
-                <p>Mahlgrad <strong>${escapeHtml(bestShot.grind)}</strong> · <strong>${bestShot.time}s</strong> · <strong>${bestShot.yield}g</strong>${bestShot.dose ? ` (aus ${bestShot.dose}g)` : ''}</p>
+                <p>Mahlgrad <strong>${escapeHtml(bestShot.grind)}</strong> · <strong>${bestShot.time}s</strong> · <strong>${bestShot.dose || '?'}g → ${bestShot.yield}g</strong></p>
             `;
             applyBtn.onclick = () => {
                 document.getElementById('shotGrind').value = bestShot.grind;
@@ -720,7 +1226,7 @@
             hintBox.classList.remove('hidden');
         }
 
-        function saveShot(event) {
+        async function saveShot(event) {
             event.preventDefault();
             if (isStopwatchRunning) toggleStopwatch();
 
@@ -738,10 +1244,11 @@
 
             const editId = document.getElementById('editShotId').value;
             const doseVal = parseFloat(document.getElementById('shotDose').value);
+            const id = editId || 'shot-' + Date.now();
 
             const shotData = {
-                id: editId || 'shot-' + Date.now(),
-                beanId: beanId,
+                id,
+                beanId,
                 grind: document.getElementById('shotGrind').value.trim(),
                 time: parseFloat(document.getElementById('shotTime').value),
                 dose: isNaN(doseVal) ? null : doseVal,
@@ -751,16 +1258,25 @@
                 createdAt: editId ? (shots.find(s => s.id === editId)?.createdAt || new Date().toISOString()) : new Date().toISOString()
             };
 
-            if (editId) {
-                const idx = shots.findIndex(s => s.id === editId);
-                if (idx !== -1) shots[idx] = shotData;
-                showToast('Bezug aktualisiert!');
+            if (isCloudActive()) {
+                try {
+                    await setDoc(getDocRef('shots', id, currentUser.uid), shotData);
+                    showToast(editId ? 'Bezug aktualisiert (Cloud)' : 'Bezug gespeichert (Cloud)');
+                } catch (err) {
+                    showToast('Fehler beim Speichern: ' + translateFirebaseError(err), true);
+                    return;
+                }
             } else {
-                shots.unshift(shotData);
-                showToast('Espressobezug gespeichert!');
+                if (editId) {
+                    const idx = shots.findIndex(s => s.id === editId);
+                    if (idx !== -1) shots[idx] = shotData;
+                } else {
+                    shots.unshift(shotData);
+                }
+                saveLocalData();
+                showToast(editId ? 'Bezug aktualisiert!' : 'Espressobezug gespeichert!');
             }
 
-            saveData();
             resetShotForm();
             switchTab('history');
         }
@@ -771,6 +1287,7 @@
             document.getElementById('editShotId').value = '';
             document.getElementById('shotRating').value = '';
             document.getElementById('shotDose').value = '18.0';
+            document.getElementById('shotYield').value = '40.0';
             document.getElementById('shotFormTitle').textContent = 'Neuen Bezug erfassen';
             document.getElementById('saveShotBtn').querySelector('span').textContent = 'Bezug speichern';
             document.getElementById('cancelEditShotBtn').classList.add('hidden');
@@ -815,72 +1332,54 @@
         function confirmDeleteShot(shotId) {
             openConfirmModal(
                 'Bezug löschen?',
-                'Möchtest du diesen Espressobezug wirklich dauerhaft aus dem Verlauf entfernen?',
-                () => {
-                    shots = shots.filter(s => s.id !== shotId);
-                    saveData();
-                    renderHistory();
-                    showToast('Bezug gelöscht');
+                'Möchtest du diesen Espressobezug wirklich dauerhaft entfernen?',
+                async () => {
+                    if (isCloudActive()) {
+                        try {
+                            await deleteDoc(getDocRef('shots', shotId, currentUser.uid));
+                            showToast('Bezug gelöscht');
+                        } catch (err) {
+                            showToast('Fehler beim Löschen: ' + translateFirebaseError(err), true);
+                        }
+                    } else {
+                        shots = shots.filter(s => s.id !== shotId);
+                        saveLocalData();
+                        renderHistory();
+                        showToast('Bezug gelöscht');
+                    }
                 }
             );
         }
 
         // ==========================================
-        // 7. VERLAUF & ANALYSE RENDERN
+        // 8. VERLAUF RENDERN
         // ==========================================
         function renderHistory() {
-            // Statistiken berechnen
             document.getElementById('statTotalShots').textContent = shots.length;
 
             if (shots.length > 0) {
                 const avg = (shots.reduce((acc, s) => acc + s.rating, 0) / shots.length).toFixed(1);
-                document.getElementById('statAvgRating').textContent = `${avg} / 10`;
-
-                // Beste Bohne nach Durchschnittsbewertung
-                const beanStats = {};
-                shots.forEach(s => {
-                    if (!beanStats[s.beanId]) beanStats[s.beanId] = { sum: 0, count: 0 };
-                    beanStats[s.beanId].sum += s.rating;
-                    beanStats[s.beanId].count += 1;
-                });
-                let bestBeanId = null;
-                let bestAvg = -1;
-                for (const [bId, st] of Object.entries(beanStats)) {
-                    const bAvg = st.sum / st.count;
-                    if (bAvg > bestAvg) {
-                        bestAvg = bAvg;
-                        bestBeanId = bId;
-                    }
-                }
-                const bestBeanObj = beans.find(b => b.id === bestBeanId);
-                document.getElementById('statBestBean').textContent = bestBeanObj ? `${bestBeanObj.name} (${bestAvg.toFixed(1)})` : '–';
+                const maxScore = Math.max(...shots.map(s => s.rating));
+                document.getElementById('statAvgRating').textContent = `${avg}`;
+                document.getElementById('statBestScore').textContent = `${maxScore}/10`;
             } else {
                 document.getElementById('statAvgRating').textContent = '–';
-                document.getElementById('statBestBean').textContent = '–';
+                document.getElementById('statBestScore').textContent = '–';
             }
 
-            // Filtern & Sortieren
             const searchQuery = document.getElementById('filterSearch').value.toLowerCase().trim();
             const beanFilter = document.getElementById('filterBean').value;
-            const sortBy = document.getElementById('sortShots').value;
 
-            let filtered = shots.filter(s => {
+            const filtered = shots.filter(s => {
                 if (beanFilter !== 'all' && s.beanId !== beanFilter) return false;
                 if (searchQuery) {
                     const bean = beans.find(b => b.id === s.beanId);
                     const beanName = bean ? bean.name.toLowerCase() : '';
                     const notes = (s.notes || '').toLowerCase();
-                    if (!beanName.includes(searchQuery) && !notes.includes(searchQuery)) return false;
+                    const grind = (s.grind || '').toLowerCase();
+                    if (!beanName.includes(searchQuery) && !notes.includes(searchQuery) && !grind.includes(searchQuery)) return false;
                 }
                 return true;
-            });
-
-            filtered.sort((a, b) => {
-                if (sortBy === 'date-desc') return new Date(b.createdAt) - new Date(a.createdAt);
-                if (sortBy === 'date-asc') return new Date(a.createdAt) - new Date(b.createdAt);
-                if (sortBy === 'rating-desc') return b.rating - a.rating || new Date(b.createdAt) - new Date(a.createdAt);
-                if (sortBy === 'rating-asc') return a.rating - b.rating || new Date(b.createdAt) - new Date(a.createdAt);
-                return 0;
             });
 
             const container = document.getElementById('shotsListContainer');
@@ -897,26 +1396,22 @@
             container.innerHTML = filtered.map(shot => {
                 const bean = beans.find(b => b.id === shot.beanId);
                 const beanName = bean ? bean.name : 'Unbekannte Bohne';
-                const ratioStr = (shot.dose && shot.yield) ? `1 : ${(shot.yield / shot.dose).toFixed(1)}` : null;
+                const ratioStr = (shot.dose && shot.yield) ? `1 : ${(shot.yield / shot.dose).toFixed(1)}` : '–';
                 const dateStr = formatDateTime(shot.createdAt);
                 const badgeClass = getRatingColorClasses(shot.rating, false);
 
                 return `
-                    <div class="bg-white rounded-2xl p-5 border border-crema-200 shadow-sm hover:shadow-md transition">
-                        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-crema-200 shadow-sm hover:shadow-md transition">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-espresso-900 text-base">${escapeHtml(beanName)}</h3>
-                                    ${bean?.roaster ? `<span class="text-xs text-espresso-700/60">· ${escapeHtml(bean.roaster)}</span>` : ''}
-                                </div>
-                                <p class="text-xs text-espresso-700/60 mt-0.5">${dateStr}</p>
+                                <h3 class="font-bold text-espresso-900 text-base">${escapeHtml(beanName)}</h3>
+                                <p class="text-xs text-espresso-700/60">${dateStr}</p>
                             </div>
-                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeClass}">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">
                                 ${shot.rating}/10 · ${RATING_LABELS[shot.rating]}
                             </span>
                         </div>
 
-                        <!-- Parameter-Pills -->
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
                             <div class="bg-crema-50 rounded-xl px-3 py-2 border border-crema-200/70">
                                 <span class="block text-[10px] uppercase font-semibold text-espresso-700/60">Mahlgrad</span>
@@ -927,28 +1422,21 @@
                                 <span class="text-sm font-bold text-espresso-900">${shot.time} s</span>
                             </div>
                             <div class="bg-crema-50 rounded-xl px-3 py-2 border border-crema-200/70">
-                                <span class="block text-[10px] uppercase font-semibold text-espresso-700/60">Output</span>
-                                <span class="text-sm font-bold text-espresso-900">${shot.yield} g</span>
+                                <span class="block text-[10px] uppercase font-semibold text-espresso-700/60">Dosis → Output</span>
+                                <span class="text-sm font-bold text-espresso-900">${shot.dose ? `${shot.dose}g → ` : ''}${shot.yield}g</span>
                             </div>
                             <div class="bg-crema-50 rounded-xl px-3 py-2 border border-crema-200/70">
-                                <span class="block text-[10px] uppercase font-semibold text-espresso-700/60">Ratio ${shot.dose ? `(${shot.dose}g)` : ''}</span>
-                                <span class="text-sm font-bold text-caramel-700">${ratioStr || '–'}</span>
+                                <span class="block text-[10px] uppercase font-semibold text-espresso-700/60">Brew Ratio</span>
+                                <span class="text-sm font-bold text-caramel-700">${ratioStr}</span>
                             </div>
                         </div>
 
                         ${shot.notes ? `<p class="text-sm text-espresso-800 bg-crema-50/70 rounded-xl p-3 border border-crema-100 mb-3 whitespace-pre-line">${escapeHtml(shot.notes)}</p>` : ''}
 
-                        <!-- Aktionen -->
                         <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-crema-100">
-                            <button onclick="loadShotIntoForm('${shot.id}', false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-caramel-700 bg-crema-100 hover:bg-crema-200 transition">
-                                Werte übernehmen
-                            </button>
-                            <button onclick="loadShotIntoForm('${shot.id}', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 bg-crema-50 hover:bg-crema-200 border border-crema-200 transition">
-                                Bearbeiten
-                            </button>
-                            <button onclick="confirmDeleteShot('${shot.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">
-                                Löschen
-                            </button>
+                            <button onclick="loadShotIntoForm('${shot.id}', false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-caramel-700 bg-crema-100 hover:bg-crema-200 transition">Werte übernehmen</button>
+                            <button onclick="loadShotIntoForm('${shot.id}', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 bg-crema-50 hover:bg-crema-200 border border-crema-200 transition">Bearbeiten</button>
+                            <button onclick="confirmDeleteShot('${shot.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">Löschen</button>
                         </div>
                     </div>
                 `;
@@ -956,7 +1444,7 @@
         }
 
         // ==========================================
-        // 8. BOHNENVERWALTUNG
+        // 9. CRUD: BOHNEN
         // ==========================================
         function populateBeanSelects() {
             const shotSelect = document.getElementById('shotBean');
@@ -965,16 +1453,13 @@
             const currentFilterBean = filterSelect.value;
 
             const activeBeans = beans.filter(b => !b.archived);
-
             if (activeBeans.length === 0) {
                 shotSelect.innerHTML = '<option value="">Keine aktiven Bohnen vorhanden</option>';
             } else {
                 shotSelect.innerHTML = activeBeans.map(b =>
                     `<option value="${b.id}">${escapeHtml(b.name)}${b.roaster ? ` (${escapeHtml(b.roaster)})` : ''}</option>`
                 ).join('');
-                if (activeBeans.some(b => b.id === currentShotBean)) {
-                    shotSelect.value = currentShotBean;
-                }
+                if (activeBeans.some(b => b.id === currentShotBean)) shotSelect.value = currentShotBean;
             }
 
             filterSelect.innerHTML = '<option value="all">Alle Bohnen</option>' + beans.map(b =>
@@ -985,8 +1470,7 @@
 
         function toggleArchivedBeans() {
             showArchivedBeans = !showArchivedBeans;
-            const btn = document.getElementById('toggleArchivedBtn');
-            btn.textContent = showArchivedBeans ? 'Nur aktive anzeigen' : 'Archivierte anzeigen';
+            document.getElementById('toggleArchivedBtn').textContent = showArchivedBeans ? 'Nur aktive anzeigen' : 'Archivierte anzeigen';
             renderBeans();
         }
 
@@ -998,7 +1482,7 @@
                 container.innerHTML = `
                     <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-crema-200">
                         <p class="text-espresso-800 font-semibold">Noch keine Bohnen eingetragen.</p>
-                        <p class="text-sm text-espresso-700/60 mt-1">Füge deine erste Kaffeesorte hinzu, um loszulegen.</p>
+                        <p class="text-sm text-espresso-700/60 mt-1">Lege deine erste Bohne an, um loszulegen.</p>
                     </div>
                 `;
                 return;
@@ -1018,43 +1502,37 @@
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h3 class="font-serif text-lg font-bold text-espresso-900">${escapeHtml(bean.name)}</h3>
-                                        ${bean.archived ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-crema-200 text-espresso-800">Archiviert</span>' : ''}
+                                        ${bean.archived ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-crema-200 text-espresso-800">Archiv</span>' : ''}
                                     </div>
                                     <p class="text-xs text-espresso-700/70 mt-0.5">
-                                        ${bean.roaster ? `${escapeHtml(bean.roaster)} · ` : ''}${escapeHtml(bean.roastLevel)}
+                                        ${bean.roaster ? escapeHtml(bean.roaster) : 'Ohne Röster'}
                                         ${bean.roastDate ? ` · Geröstet: ${formatDate(bean.roastDate)}` : ''}
                                     </p>
                                 </div>
                                 <div class="text-right shrink-0">
-                                    <span class="inline-block px-2.5 py-1 rounded-xl bg-crema-100 text-espresso-900 text-xs font-bold">
-                                        Ø ${avgRating}
-                                    </span>
+                                    <span class="inline-block px-2.5 py-1 rounded-xl bg-crema-100 text-espresso-900 text-xs font-bold">Ø ${avgRating}</span>
                                     <span class="block text-[11px] text-espresso-700/60 mt-0.5">${beanShots.length} ${beanShots.length === 1 ? 'Bezug' : 'Bezüge'}</span>
                                 </div>
                             </div>
 
-                            ${bean.notes ? `<p class="text-xs text-espresso-700/80 mb-4 italic">"${escapeHtml(bean.notes)}"</p>` : '<div class="mb-4"></div>'}
+                            ${bean.notes ? `<p class="text-xs text-espresso-700/80 mb-3 italic">"${escapeHtml(bean.notes)}"</p>` : '<div class="mb-3"></div>'}
 
-                            <!-- Bestes Rezept Box -->
                             <div class="rounded-xl bg-crema-50 border border-crema-200 p-3 mb-4">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-caramel-700 mb-1">Bestes Dial-In Rezept</p>
                                 ${bestShot ? `
                                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-espresso-900">
                                         <span>Mahlgrad: <strong>${escapeHtml(bestShot.grind)}</strong></span>
                                         <span>Zeit: <strong>${bestShot.time}s</strong></span>
-                                        <span>Output: <strong>${bestShot.yield}g</strong></span>
+                                        <span><strong>${bestShot.dose || '?'}g → ${bestShot.yield}g</strong></span>
                                         <span class="text-emerald-700 font-bold">(${bestShot.rating}/10)</span>
                                     </div>
                                 ` : '<p class="text-xs text-espresso-700/60">Noch keine Bezüge vorhanden.</p>'}
                             </div>
                         </div>
 
-                        <!-- Aktionen -->
                         <div class="flex items-center justify-end gap-2 pt-3 border-t border-crema-100">
                             <button onclick="openBeanModal('${bean.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 bg-crema-100 hover:bg-crema-200 transition">Bearbeiten</button>
-                            <button onclick="toggleArchiveBean('${bean.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 bg-crema-50 hover:bg-crema-200 border border-crema-200 transition">
-                                ${bean.archived ? 'Reaktivieren' : 'Archivieren'}
-                            </button>
+                            <button onclick="toggleArchiveBean('${bean.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 bg-crema-50 hover:bg-crema-200 border border-crema-200 transition">${bean.archived ? 'Wiederherstellen' : 'Archivieren'}</button>
                             <button onclick="confirmDeleteBean('${bean.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">Löschen</button>
                         </div>
                     </div>
@@ -1065,7 +1543,6 @@
         function openBeanModal(beanId = null) {
             const modal = document.getElementById('beanModal');
             document.getElementById('beanForm').reset();
-
             if (beanId) {
                 const bean = beans.find(b => b.id === beanId);
                 if (!bean) return;
@@ -1073,93 +1550,118 @@
                 document.getElementById('editBeanId').value = bean.id;
                 document.getElementById('beanName').value = bean.name;
                 document.getElementById('beanRoaster').value = bean.roaster || '';
-                document.getElementById('beanRoastLevel').value = bean.roastLevel || 'Espresso-Röstung';
                 document.getElementById('beanRoastDate').value = bean.roastDate || '';
                 document.getElementById('beanNotes').value = bean.notes || '';
             } else {
                 document.getElementById('beanModalTitle').textContent = 'Neue Bohne eintragen';
                 document.getElementById('editBeanId').value = '';
             }
-
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.getElementById('beanName').focus();
         }
 
         function closeBeanModal() {
-            const modal = document.getElementById('beanModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('beanModal').classList.add('hidden');
+            document.getElementById('beanModal').classList.remove('flex');
         }
 
-        function saveBean(event) {
+        async function saveBean(event) {
             event.preventDefault();
             const editId = document.getElementById('editBeanId').value;
-            const newBean = {
-                id: editId || 'bean-' + Date.now(),
+            const id = editId || 'bean-' + Date.now();
+            const existing = beans.find(b => b.id === editId);
+
+            const beanData = {
+                id,
                 name: document.getElementById('beanName').value.trim(),
                 roaster: document.getElementById('beanRoaster').value.trim(),
-                roastLevel: document.getElementById('beanRoastLevel').value,
                 roastDate: document.getElementById('beanRoastDate').value,
                 notes: document.getElementById('beanNotes').value.trim(),
-                archived: editId ? (beans.find(b => b.id === editId)?.archived || false) : false
+                archived: existing ? !!existing.archived : false,
+                createdAt: existing?.createdAt || new Date().toISOString()
             };
 
-            if (editId) {
-                const idx = beans.findIndex(b => b.id === editId);
-                if (idx !== -1) beans[idx] = newBean;
-                showToast('Bohne aktualisiert');
+            if (isCloudActive()) {
+                try {
+                    await setDoc(getDocRef('beans', id, currentUser.uid), beanData);
+                    showToast(editId ? 'Bohne aktualisiert (Cloud)' : 'Bohne gespeichert (Cloud)');
+                } catch (err) {
+                    showToast('Fehler beim Speichern: ' + translateFirebaseError(err), true);
+                    return;
+                }
             } else {
-                beans.unshift(newBean);
-                showToast('Neue Bohne gespeichert');
+                if (editId) {
+                    const idx = beans.findIndex(b => b.id === editId);
+                    if (idx !== -1) beans[idx] = beanData;
+                } else {
+                    beans.unshift(beanData);
+                }
+                saveLocalData();
+                populateBeanSelects();
+                renderBeans();
+                showToast(editId ? 'Bohne aktualisiert' : 'Neue Bohne gespeichert');
             }
 
-            saveData();
-            populateBeanSelects();
             if (!editId) {
-                document.getElementById('shotBean').value = newBean.id;
-                updateBeanDialInHint();
+                setTimeout(() => {
+                    document.getElementById('shotBean').value = id;
+                    updateBeanDialInHint();
+                }, 150);
             }
-            renderBeans();
             closeBeanModal();
         }
 
-        function toggleArchiveBean(beanId) {
+        async function toggleArchiveBean(beanId) {
             const bean = beans.find(b => b.id === beanId);
             if (!bean) return;
-            bean.archived = !bean.archived;
-            saveData();
-            populateBeanSelects();
-            renderBeans();
-            showToast(bean.archived ? 'Bohne archiviert' : 'Bohne reaktiviert');
+            const updated = { ...bean, archived: !bean.archived };
+
+            if (isCloudActive()) {
+                try {
+                    await setDoc(getDocRef('beans', beanId, currentUser.uid), updated);
+                    showToast(updated.archived ? 'Bohne archiviert' : 'Bohne wiederhergestellt');
+                } catch (err) {
+                    showToast('Fehler: ' + translateFirebaseError(err), true);
+                }
+            } else {
+                bean.archived = updated.archived;
+                saveLocalData();
+                populateBeanSelects();
+                renderBeans();
+                showToast(bean.archived ? 'Bohne archiviert' : 'Bohne wiederhergestellt');
+            }
         }
 
         function confirmDeleteBean(beanId) {
             const bean = beans.find(b => b.id === beanId);
-            const count = shots.filter(s => s.beanId === beanId).length;
             openConfirmModal(
                 'Bohne löschen?',
-                `Möchtest du "${bean?.name}" wirklich löschen? ${count > 0 ? `Die ${count} zugehörigen Bezüge bleiben im Verlauf erhalten.` : ''}`,
-                () => {
-                    beans = beans.filter(b => b.id !== beanId);
-                    saveData();
-                    populateBeanSelects();
-                    renderBeans();
-                    showToast('Bohne gelöscht');
+                `Möchtest du "${bean?.name}" wirklich löschen? Zugehörige Bezüge bleiben im Verlauf erhalten.`,
+                async () => {
+                    if (isCloudActive()) {
+                        try {
+                            await deleteDoc(getDocRef('beans', beanId, currentUser.uid));
+                            showToast('Bohne gelöscht');
+                        } catch (err) {
+                            showToast('Fehler: ' + translateFirebaseError(err), true);
+                        }
+                    } else {
+                        beans = beans.filter(b => b.id !== beanId);
+                        saveLocalData();
+                        populateBeanSelects();
+                        renderBeans();
+                        showToast('Bohne gelöscht');
+                    }
                 }
             );
         }
 
         // ==========================================
-        // 9. EXPORT / IMPORT (JSON)
+        // 10. JSON EXPORT & IMPORT (LOKAL & CLOUD)
         // ==========================================
         function exportData() {
-            const payload = {
-                version: 1,
-                exportedAt: new Date().toISOString(),
-                beans: beans,
-                shots: shots
-            };
+            const payload = { version: 2, exportedAt: new Date().toISOString(), beans, shots };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1167,7 +1669,7 @@
             a.download = `espresso-log-backup-${new Date().toISOString().split('T')[0]}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Backup erfolgreich exportiert');
+            showToast('Backup exportiert');
         }
 
         function importData(event) {
@@ -1175,22 +1677,28 @@
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (!Array.isArray(parsed.beans) || !Array.isArray(parsed.shots)) {
-                        throw new Error('Ungültiges Format');
+                        throw new Error('Ungültiges Backup-Format');
                     }
-                    beans = parsed.beans;
-                    shots = parsed.shots;
-                    saveData();
-                    populateBeanSelects();
-                    renderHistory();
-                    renderBeans();
-                    updateBeanDialInHint();
-                    showToast('Backup erfolgreich importiert!');
+
+                    if (isCloudActive()) {
+                        const batch = writeBatch(fbDb);
+                        parsed.beans.forEach(b => batch.set(getDocRef('beans', b.id, currentUser.uid), b));
+                        parsed.shots.forEach(s => batch.set(getDocRef('shots', s.id, currentUser.uid), s));
+                        await batch.commit();
+                        showToast('Backup in die Cloud importiert!');
+                    } else {
+                        beans = parsed.beans;
+                        shots = parsed.shots;
+                        saveLocalData();
+                        refreshAllViews();
+                        showToast('Backup lokal importiert!');
+                    }
                 } catch (err) {
-                    showToast('Fehler: Ungültige JSON-Datei.', true);
+                    showToast('Import fehlgeschlagen: ' + err.message, true);
                 } finally {
                     event.target.value = '';
                 }
@@ -1199,13 +1707,25 @@
         }
 
         // ==========================================
-        // 10. HILFSFUNKTIONEN (MODALS, TOAST, FORMAT)
+        // 11. MODALS, TOAST & FORMATIERUNG
         // ==========================================
+        function openSyncModal() {
+            clearSyncError();
+            updateSyncModalUI();
+            const modal = document.getElementById('syncModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSyncModal() {
+            document.getElementById('syncModal').classList.add('hidden');
+            document.getElementById('syncModal').classList.remove('flex');
+        }
+
         function openConfirmModal(title, message, onConfirm) {
             document.getElementById('confirmTitle').textContent = title;
             document.getElementById('confirmMessage').textContent = message;
-            const actionBtn = document.getElementById('confirmActionBtn');
-            actionBtn.onclick = () => {
+            document.getElementById('confirmActionBtn').onclick = () => {
                 onConfirm();
                 closeConfirmModal();
             };
@@ -1215,9 +1735,8 @@
         }
 
         function closeConfirmModal() {
-            const modal = document.getElementById('confirmModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
         }
 
         let toastTimeout;
@@ -1226,12 +1745,9 @@
             document.getElementById('toastMessage').textContent = message;
             document.getElementById('toastIcon').textContent = isError ? '!' : '✓';
             document.getElementById('toastIcon').className = isError ? 'text-red-400 font-bold' : 'text-caramel-500 font-bold';
-
-            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.remove('translate-y-24', 'opacity-0');
             clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+            toastTimeout = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3200);
         }
 
         function formatDateTime(isoString) {
@@ -1240,9 +1756,7 @@
                     day: '2-digit', month: '2-digit', year: 'numeric',
                     hour: '2-digit', minute: '2-digit'
                 }).format(new Date(isoString)) + ' Uhr';
-            } catch {
-                return isoString;
-            }
+            } catch { return isoString || ''; }
         }
 
         function formatDate(dateString) {
@@ -1250,22 +1764,27 @@
                 return new Intl.DateTimeFormat('de-DE', {
                     day: '2-digit', month: '2-digit', year: 'numeric'
                 }).format(new Date(dateString));
-            } catch {
-                return dateString;
-            }
+            } catch { return dateString || ''; }
         }
 
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
-        // App starten
+        // Funktionen für HTML-Event-Handler global verfügbar machen
+        Object.assign(window, {
+            switchTab, adjustGrind, toggleStopwatch, resetStopwatch, updateBrewRatio,
+            appendNoteTag, updateBeanDialInHint, saveShot, resetShotForm, loadShotIntoForm,
+            confirmDeleteShot, renderHistory, toggleArchivedBeans, openBeanModal, closeBeanModal,
+            saveBean, toggleArchiveBean, confirmDeleteBean, exportData, importData,
+            openSyncModal, closeSyncModal, saveCustomFirebaseConfig, clearFirebaseConfig,
+            copyFirebaseConfig, setAuthAction, handleEmailAuth, handleLogout,
+            migrateLocalDataToCloud, closeConfirmModal
+        });
+
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
